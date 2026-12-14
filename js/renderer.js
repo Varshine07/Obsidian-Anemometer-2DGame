@@ -234,6 +234,242 @@
       ctx.restore();
     }
 
+    renderTowers(ctx, state) {
+      const { towers, selectedTowerId, level, visibilityPct, time } = state;
+      const indicatorAlpha = level.fogEnabled
+        ? Math.max(0.08, Math.min(1, visibilityPct / 100))
+        : 1;
+
+      for (const tower of towers) {
+        const isSelected = tower.id === selectedTowerId;
+        const statusColor = this.getStatusColor(tower.status);
+        const center = Collision.getTowerRotorCenter(tower);
+
+        ctx.save();
+
+        // Pedestal base
+        const baseGrad = ctx.createLinearGradient(tower.x - 42, tower.baseY - 22, tower.x + 42, tower.baseY + 24);
+        baseGrad.addColorStop(0, '#2a2e40');
+        baseGrad.addColorStop(0.5, '#131622');
+        baseGrad.addColorStop(1, '#08090e');
+        ctx.fillStyle = baseGrad;
+        ctx.strokeStyle = isSelected ? '#ffe194' : 'rgba(201, 137, 52, 0.55)';
+        ctx.lineWidth = isSelected ? 2.4 : 1.5;
+        ctx.beginPath();
+        ctx.moveTo(tower.x - 44, tower.baseY + 20);
+        ctx.lineTo(tower.x - 30, tower.baseY - 18);
+        ctx.lineTo(tower.x + 30, tower.baseY - 18);
+        ctx.lineTo(tower.x + 44, tower.baseY + 20);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Brass vertical mast
+        const mastTopY = tower.baseY - 236;
+        const mastGrad = ctx.createLinearGradient(tower.x - 10, 0, tower.x + 10, 0);
+        mastGrad.addColorStop(0, '#6e4014');
+        mastGrad.addColorStop(0.45, '#f2c36b');
+        mastGrad.addColorStop(1, '#58310d');
+        ctx.fillStyle = mastGrad;
+        ctx.fillRect(tower.x - 7, mastTopY, 14, 220);
+
+        // Cross-bracing rivets
+        ctx.strokeStyle = 'rgba(255, 225, 148, 0.35)';
+        ctx.lineWidth = 1.2;
+        for (let y = mastTopY + 18; y < tower.baseY - 26; y += 26) {
+          ctx.beginPath();
+          ctx.moveTo(tower.x - 7, y);
+          ctx.lineTo(tower.x + 7, y + 14);
+          ctx.moveTo(tower.x + 7, y);
+          ctx.lineTo(tower.x - 7, y + 14);
+          ctx.stroke();
+        }
+
+        // Mast mount slots (highlighted when repositioning is enabled)
+        for (const slot of Constants.MAST_SLOTS) {
+          const sy = tower.baseY + slot.yOffset;
+          const activeSlot = tower.slotIndex === slot.index;
+          ctx.fillStyle = activeSlot ? statusColor : '#252838';
+          ctx.strokeStyle = level.repositionEnabled ? '#f2c36b' : 'rgba(201, 137, 52, 0.35)';
+          ctx.lineWidth = level.repositionEnabled ? 1.8 : 1;
+          ctx.beginPath();
+          ctx.arc(tower.x, sy, activeSlot ? 9 : 6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        // Selection ring around rotor
+        if (isSelected) {
+          const pulse = 54 + Math.sin(time * 5) * 4;
+          ctx.strokeStyle = '#ffe194';
+          ctx.shadowColor = '#ff9632';
+          ctx.shadowBlur = 16;
+          ctx.lineWidth = 2.4;
+          ctx.setLineDash([8, 6]);
+          ctx.beginPath();
+          ctx.arc(center.cx, center.cy, pulse, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.shadowBlur = 0;
+        }
+
+        // Ambient status glow behind rotor
+        const aura = ctx.createRadialGradient(center.cx, center.cy, 8, center.cx, center.cy, 58);
+        aura.addColorStop(0, `${statusColor}44`);
+        aura.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = aura;
+        ctx.beginPath();
+        ctx.arc(center.cx, center.cy, 58, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Ambient wind direction indicator arrow around rotor
+        const windRad = (tower.windDirection * Math.PI) / 180;
+        const wx = center.cx + Math.cos(windRad) * 62;
+        const wy = center.cy + Math.sin(windRad) * 62;
+        ctx.save();
+        ctx.translate(wx, wy);
+        ctx.rotate(windRad);
+        ctx.fillStyle = 'rgba(138, 206, 255, 0.8)';
+        ctx.beginPath();
+        ctx.moveTo(12, 0);
+        ctx.lineTo(-6, -6);
+        ctx.lineTo(-2, 0);
+        ctx.lineTo(-6, 6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        // Spinning anemometer cups (speed proportional to currentSpeed)
+        ctx.save();
+        ctx.translate(center.cx, center.cy);
+        ctx.rotate(tower.spinPhase);
+        if (this.sprites && this.sprites.rotorReady) {
+          ctx.drawImage(this.sprites.rotorImg, 0, 0, 128, 128, -46, -46, 92, 92);
+        } else {
+          ctx.strokeStyle = '#d99a42';
+          ctx.lineWidth = 3.2;
+          for (let k = 0; k < 4; k++) {
+            const a = (Math.PI / 2) * k;
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(Math.cos(a) * 36, Math.sin(a) * 36);
+            ctx.stroke();
+            ctx.fillStyle = '#cf6729';
+            ctx.beginPath();
+            ctx.arc(Math.cos(a) * 38, Math.sin(a) * 38, 7, a, a + Math.PI);
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+
+        // Oriented intake vane + draggable handle showing tower.angle
+        const vaneRad = (tower.angle * Math.PI) / 180;
+        ctx.save();
+        ctx.translate(center.cx, center.cy);
+        ctx.rotate(vaneRad);
+        if (this.sprites && this.sprites.rotorReady) {
+          ctx.drawImage(this.sprites.rotorImg, 128, 0, 128, 128, -44, -44, 88, 88);
+        } else {
+          ctx.strokeStyle = '#ffe194';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(-26, 0);
+          ctx.lineTo(36, 0);
+          ctx.stroke();
+        }
+        // Brass handle knob at tip
+        ctx.fillStyle = isSelected ? '#ffe194' : statusColor;
+        ctx.strokeStyle = '#14151f';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(44, 0, isSelected ? 7.5 : 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        // Analog Gauge & Readout Plaque below tower pedestal
+        this.renderTowerGauge(ctx, tower, statusColor, indicatorAlpha);
+
+        ctx.restore();
+      }
+    }
+
+    renderTowerGauge(ctx, tower, statusColor, indicatorAlpha) {
+      const gx = tower.x;
+      const gy = tower.baseY + 62;
+
+      ctx.save();
+      ctx.fillStyle = 'rgba(13, 15, 22, 0.92)';
+      ctx.strokeStyle = statusColor;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.roundRect(gx - 68, gy - 34, 136, 72, 9);
+      ctx.fill();
+      ctx.stroke();
+
+      // Tower name & locked indicator
+      ctx.fillStyle = '#d4cbbd';
+      ctx.font = 'bold 11px Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      const lockBadge = tower.locked ? ' 🔒' : '';
+      ctx.fillText(`${tower.label}${lockBadge}`, gx, gy - 19);
+
+      // Speed bar gauge
+      const barX = gx - 52;
+      const barY = gy - 8;
+      const barW = 104;
+      const barH = 10;
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+      ctx.fillRect(barX, barY, barW, barH);
+
+      const ratio = Math.max(0, Math.min(1, tower.currentSpeed / Constants.GAUGE_MAX));
+      ctx.fillStyle = statusColor;
+      ctx.fillRect(barX, barY, barW * ratio, barH);
+
+      // Target marker on gauge bar (fades under fog in Levels 3 & 5)
+      if (tower.targetSpeedRef !== undefined) {
+        const targetRatio = Math.max(0, Math.min(1, tower.targetSpeedRef / Constants.GAUGE_MAX));
+        const tx = barX + barW * targetRatio;
+        ctx.save();
+        ctx.globalAlpha = indicatorAlpha;
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(tx, barY - 3);
+        ctx.lineTo(tx, barY + barH + 3);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Digital reading & angle
+      ctx.fillStyle = statusColor;
+      ctx.font = 'bold 14px Consolas, monospace';
+      ctx.fillText(`${tower.currentSpeed.toFixed(1)} kt`, gx, gy + 19);
+
+      ctx.fillStyle = '#9e978b';
+      ctx.font = '11px Segoe UI, sans-serif';
+      ctx.fillText(`${Math.round(tower.angle)}° • Base ${tower.baseWindSpeed}`, gx, gy + 32);
+
+      ctx.restore();
+    }
+
+    renderDragOverlay(ctx, state) {
+      if (!state.dragState || !state.dragState.active) return;
+      const tower = state.towers.find((t) => t.id === state.dragState.towerId);
+      if (!tower) return;
+
+      const center = Collision.getTowerRotorCenter(tower);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 225, 148, 0.65)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath();
+      ctx.arc(center.cx, center.cy, 72, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
+
     renderHazards(ctx, state) {
       if (!state.hazards || state.hazards.length === 0) return;
 
