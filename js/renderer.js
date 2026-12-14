@@ -530,6 +530,43 @@
       ctx.restore();
     }
 
+    renderShowcaseTowers(ctx, time) {
+      const demoTowers = [
+        { x: 215, baseY: 565, spin: time * 1.4 },
+        { x: 1065, baseY: 565, spin: -time * 1.15 }
+      ];
+      ctx.save();
+      ctx.globalAlpha = 0.72;
+      for (const dt of demoTowers) {
+        const mastGrad = ctx.createLinearGradient(dt.x - 8, 0, dt.x + 8, 0);
+        mastGrad.addColorStop(0, '#58310d');
+        mastGrad.addColorStop(0.5, '#d99a42');
+        mastGrad.addColorStop(1, '#4a2809');
+        ctx.fillStyle = mastGrad;
+        ctx.fillRect(dt.x - 6, dt.baseY - 220, 12, 220);
+
+        const cy = dt.baseY - 165;
+        ctx.save();
+        ctx.translate(dt.x, cy);
+        ctx.rotate(dt.spin);
+        if (this.sprites && this.sprites.rotorReady) {
+          ctx.drawImage(this.sprites.rotorImg, 0, 0, 128, 128, -48, -48, 96, 96);
+        } else {
+          ctx.strokeStyle = '#c98934';
+          ctx.lineWidth = 3;
+          for (let k = 0; k < 4; k++) {
+            const a = (Math.PI / 2) * k;
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(Math.cos(a) * 38, Math.sin(a) * 38);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
     render(state) {
       const ctx = this.ctx;
       const level = state.level || root.ObsidianGame.Levels.LEVELS[0];
@@ -548,6 +585,8 @@
         this.renderLinks(ctx, state);
         this.renderHazards(ctx, state);
         this.renderTowers(ctx, state);
+      } else {
+        this.renderShowcaseTowers(ctx, time);
       }
 
       if (state.particles) {
