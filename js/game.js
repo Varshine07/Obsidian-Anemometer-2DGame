@@ -378,6 +378,19 @@
       this.state.time += dt;
 
       if (this.state.gameState !== Constants.GAME_STATES.PLAYING) {
+        if (this.state.gameState === Constants.GAME_STATES.FINAL_VICTORY) {
+          for (const t of this.state.towers) {
+            t.spinPhase += 3.2 * dt;
+          }
+          if (Math.random() < dt * 2.2) {
+            const colors = ['#ffe194', '#35e8c8', '#42e685', '#ff9632'];
+            this.particles.spawnBalanceSparks(
+              140 + Math.random() * 1000,
+              110 + Math.random() * 260,
+              colors[Math.floor(Math.random() * colors.length)]
+            );
+          }
+        }
         this.particles.update(dt, 38);
         return;
       }
