@@ -170,6 +170,75 @@
         setTimeout(() => this.playTone(freq, 0.75, 'triangle', 0.16), i * 115);
       });
     }
+
+    startAmbience() {
+      if (this.musicStarted || !this.ensureContext()) return;
+      this.musicStarted = true;
+
+      // Continuous volcanic wind ambience (looped noise buffer -> slow LFO bandpass)
+      const seconds = 3;
+      const bufSize = this.ctx.sampleRate * seconds;
+      const buf = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
+      const out = buf.getChannelData(0);
+      let lastOut = 0;
+      for (let i = 0; i < bufSize; i++) {
+        const white = Math.random() * 2 - 1;
+        out[i] = (lastOut + 0.03 * white) / 1.03;
+        lastOut = out[i];
+        out[i] *= 2.5;
+      }
+
+      const windSrc = this.ctx.createBufferSource();
+      windSrc.buffer = buf;
+      windSrc.loop = true;
+
+      this.windFilter = this.ctx.createBiquadFilter();
+      this.windFilter.type = 'bandpass';
+      this.windFilter.frequency.value = 380;
+      this.windFilter.Q.value = 1.4;
+
+      windSrc.connect(this.windFilter);
+      this.windFilter.connect(this.windGain);
+      windSrc.start();
+
+      // Atmospheric steampunk quarry harmonic sequence
+      const progression = [
+        [146.83, 220.0, 293.66],
+        [130.81, 196.0, 261.63],
+        [116.54, 174.61, 233.08],
+        [130.81, 196.0, 293.66]
+      ];
+      let step = 0;
+      const schedulePad = () => {
+        if (!this.ctx) return;
+        const chord = progression[step % progression.length];
+        step += 1;
+        const now = this.ctx.currentTime;
+        chord.forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = idx === 0 ? 'triangle' : 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(idx === 0 ? 0.08 : 0.045, now + 0.9);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 3.8);
+          osc.connect(g);
+          g.connect(this.musicGain);
+          osc.start(now);
+          osc.stop(now + 3.9);
+        });
+      };
+
+      schedulePad();
+      this.musicTimer = setInterval(schedulePad, 3900);
+    }
+
+    updateWindIntensity(avgSpeed) {
+      if (!this.windFilter || !this.ctx) return;
+      const clamped = Math.max(0, Math.min(100, avgSpeed || 0));
+      const targetFreq = 260 + clamped * 4.2;
+      this.windFilter.frequency.setTargetAtTime(targetFreq, this.ctx.currentTime, 0.25);
+    }
   }
 
   root.ObsidianGame = root.ObsidianGame || {};
