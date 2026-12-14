@@ -177,6 +177,123 @@
       ctx.restore();
     }
 
+    renderLinks(ctx, state) {
+      const { level, towers, time } = state;
+      if (!level.links || level.links.length === 0) return;
+
+      const byId = new Map(towers.map((t) => [t.id, t]));
+      ctx.save();
+
+      for (const link of level.links) {
+        const src = byId.get(link.fromId);
+        const dst = byId.get(link.toId);
+        if (!src || !dst) continue;
+
+        const p1 = Collision.getTowerRotorCenter(src);
+        const p2 = Collision.getTowerRotorCenter(dst);
+        const midX = (p1.cx + p2.cx) * 0.5;
+        const midY = Math.max(p1.cy, p2.cy) + 52;
+
+        // Outer copper conduit casing
+        ctx.strokeStyle = 'rgba(130, 74, 30, 0.72)';
+        ctx.lineWidth = 8;
+        ctx.beginPath();
+        ctx.moveTo(p1.cx, p1.cy);
+        ctx.quadraticCurveTo(midX, midY, p2.cx, p2.cy);
+        ctx.stroke();
+
+        // Inner glowing draft stream
+        ctx.strokeStyle = 'rgba(53, 232, 200, 0.52)';
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([12, 10]);
+        ctx.lineDashOffset = -time * 65;
+        ctx.beginPath();
+        ctx.moveTo(p1.cx, p1.cy);
+        ctx.quadraticCurveTo(midX, midY, p2.cx, p2.cy);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Flow ratio badge at midpoint
+        const badgeX = 0.25 * p1.cx + 0.5 * midX + 0.25 * p2.cx;
+        const badgeY = 0.25 * p1.cy + 0.5 * midY + 0.25 * p2.cy;
+        ctx.fillStyle = 'rgba(13, 15, 22, 0.9)';
+        ctx.strokeStyle = 'rgba(53, 232, 200, 0.55)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.roundRect(badgeX - 30, badgeY - 11, 60, 22, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#8ef5e2';
+        ctx.font = 'bold 11px Segoe UI, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`+${Math.round(link.ratio * 100)}% →`, badgeX, badgeY);
+      }
+
+      ctx.restore();
+    }
+
+    renderHazards(ctx, state) {
+      if (!state.hazards || state.hazards.length === 0) return;
+
+      ctx.save();
+      for (const h of state.hazards) {
+        const bounds = Collision.getCleavageBounds(h);
+        if (h.phase === 'warning') {
+          const blink = 0.45 + 0.55 * Math.abs(Math.sin(state.time * 9));
+          ctx.fillStyle = `rgba(255, 162, 42, ${0.12 + 0.16 * blink})`;
+          ctx.fillRect(bounds.x, bounds.y, bounds.width, bounds.height);
+
+          ctx.strokeStyle = `rgba(255, 184, 56, ${0.55 + 0.4 * blink})`;
+          ctx.lineWidth = 2;
+          ctx.setLineDash([14, 8]);
+          ctx.strokeRect(bounds.x, bounds.y, bounds.width, bounds.height);
+          ctx.setLineDash([]);
+
+          // Jagged warning crack line
+          ctx.beginPath();
+          ctx.strokeStyle = `rgba(255, 220, 120, ${0.65 + 0.35 * blink})`;
+          ctx.lineWidth = 2.2;
+          const segments = 16;
+          for (let i = 0; i <= segments; i++) {
+            const px = bounds.x + (bounds.width * i) / segments;
+            const py = h.y + (i % 2 === 0 ? -7 : 7);
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+
+          ctx.fillStyle = '#ffe29c';
+          ctx.font = 'bold 13px Segoe UI, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(
+            `⚠ CLEAVAGE FRACTURE IMMINENT (${Math.max(0, h.timer).toFixed(1)}s) — MOVE ROTOR!`,
+            Constants.CANVAS_WIDTH * 0.5,
+            bounds.y - 10
+          );
+        } else if (h.phase === 'shattering') {
+          ctx.fillStyle = 'rgba(255, 58, 74, 0.34)';
+          ctx.fillRect(bounds.x, bounds.y, bounds.width, bounds.height);
+
+          ctx.strokeStyle = '#ff6b78';
+          ctx.shadowColor = '#ff3648';
+          ctx.shadowBlur = 18;
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          const segments = 20;
+          for (let i = 0; i <= segments; i++) {
+            const px = bounds.x + (bounds.width * i) / segments;
+            const py = h.y + Math.sin(i * 2.1 + state.time * 28) * 12;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
     render(state) {
       const ctx = this.ctx;
       const { level, time } = state;
