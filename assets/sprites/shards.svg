@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 64">
+  <defs>
+    <linearGradient id="glassBody" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3f4663" />
+      <stop offset="50%" stop-color="#141722" />
+      <stop offset="100%" stop-color="#05060a" />
+    </linearGradient>
+    <linearGradient id="lavaEdge" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffd27a" />
+      <stop offset="60%" stop-color="#ff6b1a" />
+      <stop offset="100%" stop-color="#8c1d07" />
+    </linearGradient>
+  </defs>
+  <!-- Shard 0 (0..64) -->
+  <g transform="translate(0,0)">
+    <polygon points="32,6 50,24 40,56 18,46 14,20" fill="url(#glassBody)" stroke="url(#lavaEdge)" stroke-width="2.2" />
+    <polyline points="32,6 30,34 40,56" fill="none" stroke="#ff9f40" stroke-opacity="0.7" stroke-width="1.5" />
+    <polygon points="24,18 32,12 36,26 24,28" fill="#89a0d6" fill-opacity="0.22" />
+  </g>
+  <!-- Shard 1 (64..128) -->
+  <g transform="translate(64,0)">
+    <polygon points="10,32 36,10 54,28 42,52 16,46" fill="url(#glassBody)" stroke="url(#lavaEdge)" stroke-width="2.2" />
+    <line x1="18" y1="32" x2="48" y2="28" stroke="#ff8b2e" stroke-opacity="0.75" stroke-width="1.6" />
+    <polygon points="24,20 38,16 42,26 26,30" fill="#9fb8eb" fill-opacity="0.2" />
+  </g>
+  <!-- Shard 2: Hazard Spear (128..192) -->
+  <g transform="translate(128,0)">
+    <polygon points="8,32 36,16 58,32 36,48" fill="url(#glassBody)" stroke="#ff4f5a" stroke-width="2.2" />
+    <polygon points="20,32 36,23 48,32 36,41" fill="#ff7433" fill-opacity="0.45" />
+  </g>
+</svg>
