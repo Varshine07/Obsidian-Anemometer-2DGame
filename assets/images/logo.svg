@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="amberCore" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff1b8" />
+      <stop offset="45%" stop-color="#ff9933" />
+      <stop offset="100%" stop-color="#7a2408" />
+    </radialGradient>
+    <linearGradient id="brassRing" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffe194" />
+      <stop offset="50%" stop-color="#c98934" />
+      <stop offset="100%" stop-color="#6f4112" />
+    </linearGradient>
+    <linearGradient id="obsidianShard" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2c3144" />
+      <stop offset="60%" stop-color="#11131b" />
+      <stop offset="100%" stop-color="#050609" />
+    </linearGradient>
+  </defs>
+  <!-- Obsidian Polygon Backing -->
+  <polygon points="64,6 108,26 122,68 100,110 64,122 28,110 6,68 20,26" fill="url(#obsidianShard)" stroke="url(#brassRing)" stroke-width="3.5" />
+  <polyline points="20,26 64,64 108,26" fill="none" stroke="#ff7a1f" stroke-opacity="0.45" stroke-width="1.5" />
+  <polyline points="28,110 64,64 100,110" fill="none" stroke="#ff7a1f" stroke-opacity="0.45" stroke-width="1.5" />
+  <!-- Outer Brass Compass Ring -->
+  <circle cx="64" cy="64" r="40" fill="none" stroke="url(#brassRing)" stroke-width="4" />
+  <circle cx="64" cy="64" r="32" fill="none" stroke="#ff9a3c" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="4 4" />
+  <!-- Four Anemometer Arms & Cups -->
+  <g stroke="url(#brassRing)" stroke-width="3.5" stroke-linecap="round">
+    <line x1="64" y1="64" x2="64" y2="24" />
+    <line x1="64" y1="64" x2="104" y2="64" />
+    <line x1="64" y1="64" x2="64" y2="104" />
+    <line x1="64" y1="64" x2="24" y2="64" />
+  </g>
+  <path d="M56,22 A10,10 0 0,1 74,22 L64,28 Z" fill="url(#brassRing)" stroke="#3d2207" stroke-width="1.5" />
+  <path d="M106,56 A10,10 0 0,1 106,74 L100,64 Z" fill="url(#brassRing)" stroke="#3d2207" stroke-width="1.5" />
+  <path d="M72,106 A10,10 0 0,1 54,106 L64,100 Z" fill="url(#brassRing)" stroke="#3d2207" stroke-width="1.5" />
+  <path d="M22,72 A10,10 0 0,1 22,54 L28,64 Z" fill="url(#brassRing)" stroke="#3d2207" stroke-width="1.5" />
+  <!-- Glowing Vitric Core -->
+  <circle cx="64" cy="64" r="12" fill="url(#brassRing)" />
+  <circle cx="64" cy="64" r="7" fill="url(#amberCore)" />
+</svg>
