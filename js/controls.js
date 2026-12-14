@@ -104,6 +104,18 @@
 
       this.canvas.addEventListener('pointerup', endDrag);
       this.canvas.addEventListener('pointercancel', endDrag);
+
+      this.canvas.addEventListener(
+        'wheel',
+        (e) => {
+          if (!this.cb.isPlaying()) return;
+          e.preventDefault();
+          const step = e.shiftKey ? 5 : 1;
+          const dir = e.deltaY > 0 ? 1 : -1;
+          this.cb.rotateSelected(dir * step);
+        },
+        { passive: false }
+      );
     }
 
     bindKeyboardEvents() {
