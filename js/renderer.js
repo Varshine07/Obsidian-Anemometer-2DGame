@@ -585,6 +585,73 @@
       ctx.restore();
     }
 
+    renderStatusOverlays(ctx, state) {
+      if (!state.level) return;
+
+      // Crimson edge flash on cleavage impact
+      if (state.flashTimer > 0) {
+        ctx.save();
+        ctx.fillStyle = `rgba(255, 62, 72, ${Math.min(0.45, state.flashTimer * 1.1)})`;
+        ctx.fillRect(0, 0, Constants.CANVAS_WIDTH, Constants.CANVAS_HEIGHT);
+        ctx.restore();
+      }
+
+      // Level entry briefing banner
+      if (state.levelIntroTimer > 0 && !state.level.tutorialEnabled) {
+        const alpha = Math.min(1, state.levelIntroTimer / 0.7);
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = 'rgba(12, 14, 21, 0.88)';
+        ctx.strokeStyle = 'rgba(242, 195, 107, 0.55)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.roundRect(Constants.CANVAS_WIDTH * 0.5 - 260, 16, 520, 56, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffe194';
+        ctx.font = 'bold 14px Segoe UI, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(
+          `LEVEL ${state.level.id}: ${state.level.name.toUpperCase()} — ${state.level.region}`,
+          Constants.CANVAS_WIDTH * 0.5,
+          38
+        );
+        ctx.fillStyle = '#b9b2a5';
+        ctx.font = '12px Segoe UI, sans-serif';
+        ctx.fillText(
+          `Target ${state.level.targetSpeed.toFixed(1)} kt (±${state.level.tolerance.toFixed(1)} kt)`,
+          Constants.CANVAS_WIDTH * 0.5,
+          57
+        );
+        ctx.restore();
+      }
+
+      // Equilibrium lock-in progress bar
+      if (state.equilibriumHold > 0) {
+        const pct = Math.min(1, state.equilibriumHold / 0.75);
+        ctx.save();
+        ctx.fillStyle = 'rgba(10, 18, 22, 0.88)';
+        ctx.strokeStyle = '#35e8c8';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(Constants.CANVAS_WIDTH * 0.5 - 150, 82, 300, 32, 16);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#35e8c8';
+        ctx.beginPath();
+        ctx.roundRect(Constants.CANVAS_WIDTH * 0.5 - 144, 88, 288 * pct, 20, 10);
+        ctx.fill();
+
+        ctx.fillStyle = '#071412';
+        ctx.font = 'bold 12px Segoe UI, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('HARMONIZING QUARRY EQUILIBRIUM...', Constants.CANVAS_WIDTH * 0.5, 102);
+        ctx.restore();
+      }
+    }
+
     render(state) {
       const ctx = this.ctx;
       const level = state.level || root.ObsidianGame.Levels.LEVELS[0];
@@ -592,6 +659,13 @@
 
       this.ensureBackdropCache(level);
       ctx.clearRect(0, 0, Constants.CANVAS_WIDTH, Constants.CANVAS_HEIGHT);
+
+      ctx.save();
+      if (state.shakeTimer > 0) {
+        const mag = state.shakeTimer * 18;
+        ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+      }
+
       ctx.drawImage(this.cliffCanvas, 0, 0);
       this.renderLavaFissures(ctx, level, time);
 
@@ -617,7 +691,9 @@
 
       if (state.level) {
         this.renderDragOverlay(ctx, state);
+        this.renderStatusOverlays(ctx, state);
       }
+      ctx.restore();
     }
   }
 
