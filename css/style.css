@@ -628,6 +628,38 @@ kbd {
   color: var(--brass-bright);
   text-shadow: 0 0 18px rgba(255, 184, 56, 0.65);
   margin: 4px 0 14px;
+  animation: starPulse 2.4s ease-in-out infinite;
+}
+
+@keyframes starPulse {
+  0%, 100% {
+    transform: scale(1);
+    text-shadow: 0 0 18px rgba(255, 184, 56, 0.65);
+  }
+  50% {
+    transform: scale(1.05);
+    text-shadow: 0 0 28px rgba(255, 224, 130, 0.9);
+  }
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--cyan-balanced);
+  outline-offset: 2px;
+}
+
+.modal-panel::-webkit-scrollbar {
+  width: 8px;
+}
+
+.modal-panel::-webkit-scrollbar-track {
+  background: rgba(10, 12, 18, 0.7);
+  border-radius: 6px;
+}
+
+.modal-panel::-webkit-scrollbar-thumb {
+  background: rgba(201, 137, 52, 0.55);
+  border-radius: 6px;
 }
 
 .stats-summary {
