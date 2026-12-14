@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Obsidian Anemometer — Volcanic Steampunk Physics Puzzle</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="game-shell" class="game-shell">
+    <!-- Top HUD Bar -->
+    <header id="hud-top" class="hud-top hidden" aria-label="Game Status HUD">
+      <div class="hud-brand">
+        <img src="assets/images/logo.svg" alt="" class="hud-logo" />
+        <div class="hud-title-group">
+          <span class="hud-game-title">OBSIDIAN ANEMOMETER</span>
+          <span id="hud-level-name" class="hud-level-name">Level 1 — The First Breeze</span>
+        </div>
+      </div>
+
+      <div class="hud-metrics">
+        <div class="metric-card" title="Remaining Time">
+          <span class="metric-label">TIMER</span>
+          <span id="hud-timer" class="metric-value">02:00</span>
+        </div>
+        <div class="metric-card" title="Current Score">
+          <span class="metric-label">SCORE</span>
+          <span id="hud-score" class="metric-value">0</span>
+        </div>
+        <div class="metric-card" title="Balanced Towers">
+          <span class="metric-label">BALANCED</span>
+          <span id="hud-balanced" class="metric-value">0 / 2</span>
+        </div>
+        <div class="metric-card" title="Remaining Calibration Adjustments">
+          <span class="metric-label">CHARGES</span>
+          <span id="hud-moves" class="metric-value">∞</span>
+        </div>
+        <div class="metric-card metric-fog" title="Quarry Atmospheric Visibility">
+          <span class="metric-label">VISIBILITY</span>
+          <div class="fog-meter-wrap">
+            <div class="fog-bar-bg">
+              <div id="hud-fog-bar" class="fog-bar-fill" style="width: 100%;"></div>
+            </div>
+            <span id="hud-fog-text" class="metric-value-sm">100%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <div class="audio-controls" title="Audio Controls">
+          <button id="btn-mute" class="icon-btn" type="button" aria-label="Toggle Mute">🔊</button>
+          <input id="volume-slider" class="volume-slider" type="range" min="0" max="100" value="70" aria-label="Master Volume" />
+        </div>
+        <button id="btn-restart-hud" class="hud-btn" type="button" title="Restart Level (R)">↻ Restart</button>
+        <button id="btn-pause-hud" class="hud-btn hud-btn-accent" type="button" title="Pause (Esc)">⏸ Pause</button>
+      </div>
+    </header>
+
+    <!-- Main Playfield Stage -->
+    <main class="stage-container">
+      <canvas id="game-canvas" width="1280" height="720" aria-label="Obsidian Anemometer Quarry Canvas"></canvas>
+
+      <!-- Level 1 Guided Tutorial Banner -->
+      <div id="tutorial-banner" class="tutorial-banner hidden" role="status" aria-live="polite">
+        <span class="tutorial-badge">QUARRY GUIDE</span>
+        <span id="tutorial-text">Select a wind tower to inspect its brass cup rotor.</span>
+      </div>
+
+      <!-- Screen Overlays -->
+      <section id="screen-main-menu" class="overlay-screen active" aria-label="Main Menu">
+        <div class="menu-panel cinematic-panel">
+          <div class="emblem-wrap">
+            <img src="assets/images/logo.svg" alt="Obsidian Anemometer Emblem" class="menu-emblem" />
+          </div>
+          <p class="eyebrow">VOLCANIC STEAMPUNK QUARRY PUZZLE</p>
+          <h1 class="game-title">OBSIDIAN ANEMOMETER</h1>
+          <p class="menu-subtitle">
+            Calibrate the ancient vitric-edge wind towers, tame fractured obsidian drafts,
+            and restore equilibrium before the volcanic storm consumes the quarries.
+          </p>
+          <div class="menu-buttons">
+            <button id="btn-play" class="btn btn-primary btn-lg" type="button">▶ Enter the Quarries</button>
+            <button id="btn-level-select" class="btn btn-secondary" type="button">⛰ Level Select</button>
+            <button id="btn-story" class="btn btn-secondary" type="button">📜 Quarry Lore</button>
+            <button id="btn-instructions" class="btn btn-secondary" type="button">⚙ Controls &amp; Guide</button>
+          </div>
+          <div class="menu-footer">
+            <button id="btn-menu-mute" class="btn-ghost" type="button">🔊 Sound: ON</button>
+            <span class="version-tag">5 Quarry Regions • Deterministic Rotor Physics</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="screen-story" class="overlay-screen" aria-label="Story Introduction">
+        <div class="modal-panel story-panel">
+          <p class="eyebrow">CHRONICLE OF THE VITRIC PEAKS</p>
+          <h2 class="screen-heading">The Shattered Wind Balance</h2>
+          <div id="story-chapters" class="story-chapters">
+            <p class="story-para">
+              Deep beneath the ash-crowned caldera lay five obsidian glass quarries, once guarded by towering
+              brass-and-copper anemometers forged by the Vitric Guild.
+            </p>
+            <p class="story-para">
+              A sudden tectonic tremor fractured the volcanic glass strata—warping air currents,
+              unleashing dense sulfurous fog, and awakening unstable cleavage planes across the chasm.
+            </p>
+            <p class="story-para">
+              As Master Calibrator, you must align every mechanical cup rotor until all quarry gauges harmonize
+              at the sacred equilibrium speed before time, visibility, or steam reserves run dry.
+            </p>
+          </div>
+          <div class="modal-actions">
+            <button id="btn-story-back" class="btn btn-secondary" type="button">← Back</button>
+            <button id="btn-story-start" class="btn btn-primary" type="button">Begin Calibration (Level 1) ▶</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="screen-instructions" class="overlay-screen" aria-label="Instructions">
+        <div class="modal-panel instructions-panel">
+          <p class="eyebrow">ENGINEER'S FIELD MANUAL</p>
+          <h2 class="screen-heading">Controls &amp; Calibration Mechanics</h2>
+          <div class="instructions-grid">
+            <div class="info-card">
+              <h3>🖱 Mouse Controls</h3>
+              <ul>
+                <li><strong>Click Tower:</strong> Select its brass cup rotor.</li>
+                <li><strong>Drag Rotor Handle / Dial:</strong> Rotate rotor smoothly.</li>
+                <li><strong>On-Screen Buttons:</strong> Fine-tune angles (`±1°`, `±5°`, `±15°`).</li>
+                <li><strong>Click Mount Slot / ▲▼:</strong> Reposition rotor vertically (Levels 4–5).</li>
+                <li><strong>Click Confirm:</strong> Lock current tower calibration.</li>
+              </ul>
+            </div>
+            <div class="info-card">
+              <h3>⌨ Keyboard Controls</h3>
+              <ul>
+                <li><kbd>A</kbd> / <kbd>←</kbd> : Rotate rotor counterclockwise (<kbd>Shift</kbd> for `1°`).</li>
+                <li><kbd>D</kbd> / <kbd>→</kbd> : Rotate rotor clockwise (<kbd>Shift</kbd> for `1°`).</li>
+                <li><kbd>W</kbd> / <kbd>S</kbd> or <kbd>↑</kbd> / <kbd>↓</kbd> : Reposition rotor on mast rail.</li>
+                <li><kbd>Tab</kbd> : Cycle between wind towers.</li>
+                <li><kbd>Space</kbd> : Confirm &amp; lock rotor calibration.</li>
+                <li><kbd>R</kbd> : Instant restart level &nbsp;|&nbsp; <kbd>Esc</kbd> : Pause game.</li>
+              </ul>
+            </div>
+            <div class="info-card">
+              <h3>📐 Rotor Physics &amp; Status Colors</h3>
+              <p class="formula-box">effectiveSpeed = baseWind × max(0, cos(rotorAngle − windDir))</p>
+              <ul class="legend-list">
+                <li><span class="dot dot-balanced"></span> <strong>Cyan / Green:</strong> Balanced within target tolerance.</li>
+                <li><span class="dot dot-approaching"></span> <strong>Amber:</strong> Approaching target equilibrium.</li>
+                <li><span class="dot dot-danger"></span> <strong>Crimson:</strong> Unbalanced or endangered by hazards.</li>
+              </ul>
+            </div>
+            <div class="info-card">
+              <h3>⚠ Quarry Hazards</h3>
+              <ul>
+                <li><strong>Interconnected Conduits:</strong> Upstream towers feed partial draft into linked towers.</li>
+                <li><strong>Drifting Fog (L3, L5):</strong> Veils quarry visuals over time—watch HUD telemetry!</li>
+                <li><strong>Cleavage Planes (L4–5):</strong> Glowing amber fractures telegraph an imminent shatter band. Move the rotor to a safe mast slot before impact!</li>
+              </ul>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button id="btn-instructions-back" class="btn btn-secondary" type="button">← Back</button>
+            <button id="btn-instructions-play" class="btn btn-primary" type="button">Start Level 1 ▶</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="screen-level-select" class="overlay-screen" aria-label="Level Selection">
+        <div class="modal-panel level-select-panel">
+          <p class="eyebrow">QUARRY EXPEDITION MAP</p>
+          <h2 class="screen-heading">Select a Quarry Region</h2>
+          <div id="level-grid" class="level-grid"></div>
+          <div class="modal-actions">
+            <button id="btn-levels-back" class="btn btn-secondary" type="button">← Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="screen-paused" class="overlay-screen" aria-label="Game Paused">
+        <div class="modal-panel compact-panel">
+          <p class="eyebrow">MECHANISM HALTED</p>
+          <h2 class="screen-heading">Calibration Paused</h2>
+          <p class="pause-note">All rotors and quarry timers are safely suspended.</p>
+          <div class="pause-actions">
+            <button id="btn-resume" class="btn btn-primary" type="button">▶ Resume (Esc)</button>
+            <button id="btn-pause-restart" class="btn btn-secondary" type="button">↻ Restart Level (R)</button>
+            <button id="btn-pause-levels" class="btn btn-secondary" type="button">⛰ Level Select</button>
+            <button id="btn-pause-menu" class="btn btn-secondary" type="button">⌂ Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="screen-level-complete" class="overlay-screen" aria-label="Level Complete">
+        <div class="modal-panel compact-panel victory-modal">
+          <p class="eyebrow">EQUILIBRIUM RESTORED</p>
+          <h2 id="complete-title" class="screen-heading">Region Harmonized!</h2>
+          <div id="complete-stars" class="stars-display" aria-label="Star Rating">★★★</div>
+          <div class="stats-summary">
+            <div class="stat-row"><span>Level Score</span><strong id="complete-score">0</strong></div>
+            <div class="stat-row"><span>Time Remaining</span><strong id="complete-time">0s</strong></div>
+            <div class="stat-row"><span>Charges Remaining</span><strong id="complete-moves">—</strong></div>
+          </div>
+          <div class="modal-actions">
+            <button id="btn-replay-win" class="btn btn-secondary" type="button">↻ Replay</button>
+            <button id="btn-levels-win" class="btn btn-secondary" type="button">⛰ Levels</button>
+            <button id="btn-next-level" class="btn btn-primary" type="button">Next Quarry ▶</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="screen-game-over" class="overlay-screen" aria-label="Game Over">
+        <div class="modal-panel compact-panel gameover-modal">
+          <p class="eyebrow">CALIBRATION FAILED</p>
+          <h2 class="screen-heading">Quarry Destabilized</h2>
+          <p id="gameover-reason" class="gameover-reason">Time expired before all towers were balanced.</p>
+          <div class="modal-actions">
+            <button id="btn-retry" class="btn btn-primary" type="button">↻ Try Again (R)</button>
+            <button id="btn-gameover-levels" class="btn btn-secondary" type="button">⛰ Level Select</button>
+            <button id="btn-gameover-menu" class="btn btn-secondary" type="button">⌂ Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="screen-final-victory" class="overlay-screen" aria-label="Final Victory">
+        <div class="modal-panel victory-panel">
+          <p class="eyebrow">MASTER OF THE VITRIC WINDS</p>
+          <h2 class="screen-heading">All Five Quarries Restored!</h2>
+          <p class="story-para">
+            With all five obsidian anemometer arrays singing in unison, the volcanic gale subsides into a steady
+            golden breeze. The Vitric Guild's ancient monitoring network shines once more across the caldera.
+          </p>
+          <div class="final-totals">
+            <div class="total-box">
+              <span class="total-label">CAMPAIGN SCORE</span>
+              <strong id="final-total-score" class="total-value">0</strong>
+            </div>
+            <div class="total-box">
+              <span class="total-label">STARS EARNED</span>
+              <strong id="final-total-stars" class="total-value">15 / 15 ★</strong>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button id="btn-final-levels" class="btn btn-secondary" type="button">⛰ Replay Any Level</button>
+            <button id="btn-final-menu" class="btn btn-primary" type="button">⌂ Return to Title</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Interactive Calibration Dock -->
+    <footer id="hud-bottom" class="hud-bottom hidden" aria-label="Rotor Calibration Controls">
+      <div class="target-panel">
+        <span class="panel-label">TARGET EQUILIBRIUM</span>
+        <div class="target-readout">
+          <span id="hud-target-speed" class="target-speed">40.0 kt</span>
+          <span id="hud-tolerance" class="target-tol">±3.5 kt</span>
+        </div>
+      </div>
+
+      <div id="tower-pills" class="tower-pills" aria-label="All Tower Readings"></div>
+
+      <div class="selected-panel">
+        <div class="selected-info">
+          <span id="hud-selected-name" class="selected-name">Tower I</span>
+          <span id="hud-selected-reading" class="selected-reading">0.0 kt</span>
+          <span id="hud-selected-angle" class="selected-angle">Angle: 90°</span>
+          <span id="hud-selected-status" class="status-pill status-danger">Unbalanced</span>
+        </div>
+        <div class="rotation-controls">
+          <button class="rot-btn" data-delta="-15" type="button" title="Rotate -15°">−15°</button>
+          <button class="rot-btn" data-delta="-5" type="button" title="Rotate -5°">−5°</button>
+          <button class="rot-btn" data-delta="-1" type="button" title="Fine Tune -1°">−1°</button>
+          <button class="rot-btn" data-delta="1" type="button" title="Fine Tune +1°">+1°</button>
+          <button class="rot-btn" data-delta="5" type="button" title="Rotate +5°">+5°</button>
+          <button class="rot-btn" data-delta="15" type="button" title="Rotate +15°">+15°</button>
+          <div id="reposition-controls" class="reposition-controls hidden">
+            <button id="btn-slot-up" class="slot-btn" type="button" title="Move Rotor Up Mast (W)">▲</button>
+            <button id="btn-slot-down" class="slot-btn" type="button" title="Move Rotor Down Mast (S)">▼</button>
+          </div>
+          <button id="btn-confirm-rotor" class="confirm-btn" type="button" title="Confirm & Lock Calibration (Space)">✓ Confirm</button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Modular Vanilla JS (ordered for local file:// and HTTP compatibility) -->
+  <script defer src="js/constants.js"></script>
+  <script defer src="js/physics.js"></script>
+  <script defer src="js/collision.js"></script>
+  <script defer src="js/levels.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/particles.js"></script>
+  <script defer src="js/sprites.js"></script>
+  <script defer src="js/renderer.js"></script>
+  <script defer src="js/hud.js"></script>
+  <script defer src="js/screens.js"></script>
+  <script defer src="js/controls.js"></script>
+  <script defer src="js/game.js"></script>
+  <script defer src="js/main.js"></script>
+</body>
+</html>
