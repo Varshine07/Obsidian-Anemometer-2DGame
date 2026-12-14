@@ -532,12 +532,8 @@
 
     render(state) {
       const ctx = this.ctx;
-      const { level, time } = state;
-      if (!level) {
-        ctx.fillStyle = '#07080d';
-        ctx.fillRect(0, 0, Constants.CANVAS_WIDTH, Constants.CANVAS_HEIGHT);
-        return;
-      }
+      const level = state.level || root.ObsidianGame.Levels.LEVELS[0];
+      const time = state.time || 0;
 
       this.ensureBackdropCache(level);
       ctx.clearRect(0, 0, Constants.CANVAS_WIDTH, Constants.CANVAS_HEIGHT);
@@ -548,15 +544,23 @@
         state.particles.renderBackgroundParticles(ctx);
       }
 
-      if (this.renderLinks) this.renderLinks(ctx, state);
-      if (this.renderHazards) this.renderHazards(ctx, state);
-      if (this.renderTowers) this.renderTowers(ctx, state);
-
-      if (state.particles) {
-        state.particles.renderForegroundEffects(ctx, this.sprites, state.visibilityPct);
+      if (state.level && state.towers && state.towers.length > 0) {
+        this.renderLinks(ctx, state);
+        this.renderHazards(ctx, state);
+        this.renderTowers(ctx, state);
       }
 
-      if (this.renderDragOverlay) this.renderDragOverlay(ctx, state);
+      if (state.particles) {
+        state.particles.renderForegroundEffects(
+          ctx,
+          this.sprites,
+          state.level ? state.visibilityPct : 88
+        );
+      }
+
+      if (state.level) {
+        this.renderDragOverlay(ctx, state);
+      }
     }
   }
 
