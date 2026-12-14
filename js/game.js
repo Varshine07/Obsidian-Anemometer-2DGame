@@ -33,6 +33,9 @@
         hazardCycleIndex: 0,
         hazardCooldown: 0,
         equilibriumHold: 0,
+        shakeTimer: 0,
+        flashTimer: 0,
+        levelIntroTimer: 0,
         time: 0,
         particles: this.particles,
         dragState: null
@@ -186,6 +189,9 @@
           ? level.hazardSchedule[0].startDelay
           : 0;
       this.state.equilibriumHold = 0;
+      this.state.shakeTimer = 0;
+      this.state.flashTimer = 0;
+      this.state.levelIntroTimer = 2.8;
 
       this.particles.clearDynamic();
       this.evaluatePhysics(false);
@@ -378,6 +384,11 @@
 
       const level = this.state.level;
       this.state.timeLeft = Math.max(0, this.state.timeLeft - dt);
+      if (this.state.shakeTimer > 0) this.state.shakeTimer = Math.max(0, this.state.shakeTimer - dt);
+      if (this.state.flashTimer > 0) this.state.flashTimer = Math.max(0, this.state.flashTimer - dt);
+      if (this.state.levelIntroTimer > 0) {
+        this.state.levelIntroTimer = Math.max(0, this.state.levelIntroTimer - dt);
+      }
 
       if (level.fogEnabled) {
         this.state.visibilityPct = Math.max(
@@ -467,6 +478,7 @@
         if (h.phase === 'warning' && h.timer <= 0) {
           h.phase = 'shattering';
           h.timer = sched.activeDuration;
+          this.state.shakeTimer = Math.max(this.state.shakeTimer, 0.25);
           Audio.playGlassCrack(true);
           for (const t of this.state.towers) {
             this.particles.spawnGlassShatter(t.x, h.y, 12, true);
@@ -504,6 +516,8 @@
       tower.angle = Physics.normalizeAngle(tower.angle + (minor ? 10 : 20));
       this.state.timeLeft = Math.max(0, this.state.timeLeft - (minor ? 5 : 12));
       this.state.equilibriumHold = 0;
+      this.state.shakeTimer = 0.42;
+      this.state.flashTimer = 0.35;
       const center = Collision.getTowerRotorCenter(tower);
       this.particles.spawnBalanceSparks(center.cx, center.cy, '#ff4f5a');
       this.evaluatePhysics(false);
