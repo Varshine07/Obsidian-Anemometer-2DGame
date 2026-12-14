@@ -322,6 +322,23 @@
         ctx.arc(center.cx, center.cy, 58, 0, Math.PI * 2);
         ctx.fill();
 
+        // Brass degree compass ticks on selected rotor
+        if (isSelected) {
+          ctx.save();
+          ctx.translate(center.cx, center.cy);
+          ctx.strokeStyle = 'rgba(242, 195, 107, 0.45)';
+          for (let deg = 0; deg < 360; deg += 30) {
+            const rad = (deg * Math.PI) / 180;
+            const inner = deg % 90 === 0 ? 50 : 54;
+            ctx.lineWidth = deg % 90 === 0 ? 2 : 1.1;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(rad) * inner, Math.sin(rad) * inner);
+            ctx.lineTo(Math.cos(rad) * 60, Math.sin(rad) * 60);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
         // Ambient wind direction indicator arrow around rotor
         const windRad = (tower.windDirection * Math.PI) / 180;
         const wx = center.cx + Math.cos(windRad) * 62;
