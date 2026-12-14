@@ -79,17 +79,36 @@
       this.elTargetSpeed.textContent = `${level.targetSpeed.toFixed(1)} kt`;
       this.elTolerance.textContent = `±${level.tolerance.toFixed(1)} kt`;
 
-      // Tower summary pills
-      this.elPills.innerHTML = '';
+      // Tower summary pills (reuse DOM nodes so clicks never hit detached buttons)
+      const signature = `${level.id}:${towers.map((t) => t.id).join(',')}`;
+      if (this.pillSignature !== signature) {
+        this.pillSignature = signature;
+        this.elPills.innerHTML = '';
+        this.pillElements = new Map();
+        for (const t of towers) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'tower-pill';
+          const nameSpan = document.createElement('span');
+          nameSpan.className = 'pill-name';
+          const speedSpan = document.createElement('span');
+          speedSpan.className = 'pill-speed';
+          btn.appendChild(nameSpan);
+          btn.appendChild(speedSpan);
+          btn.addEventListener('click', () => {
+            if (this.onSelectTower) this.onSelectTower(t.id);
+          });
+          this.elPills.appendChild(btn);
+          this.pillElements.set(t.id, { btn, nameSpan, speedSpan });
+        }
+      }
+
       for (const t of towers) {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `tower-pill state-${t.status}${t.id === selectedTowerId ? ' selected' : ''}`;
-        btn.innerHTML = `<span class="pill-name">${t.label}${t.locked ? ' 🔒' : ''}</span><span class="pill-speed">${t.currentSpeed.toFixed(1)} kt</span>`;
-        btn.addEventListener('click', () => {
-          if (this.onSelectTower) this.onSelectTower(t.id);
-        });
-        this.elPills.appendChild(btn);
+        const entry = this.pillElements.get(t.id);
+        if (!entry) continue;
+        entry.btn.className = `tower-pill state-${t.status}${t.id === selectedTowerId ? ' selected' : ''}`;
+        entry.nameSpan.textContent = `${t.label}${t.locked ? ' 🔒' : ''}`;
+        entry.speedSpan.textContent = `${t.currentSpeed.toFixed(1)} kt`;
       }
 
       const selected = towers.find((t) => t.id === selectedTowerId) || towers[0];
