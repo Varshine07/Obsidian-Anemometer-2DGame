@@ -444,11 +444,12 @@
       // Digital reading & angle
       ctx.fillStyle = statusColor;
       ctx.font = 'bold 14px Consolas, monospace';
-      ctx.fillText(`${tower.currentSpeed.toFixed(1)} kt`, gx, gy + 19);
+      ctx.fillText(`${tower.currentSpeed.toFixed(1)} kt`, gx, gy + 18);
 
       ctx.fillStyle = '#9e978b';
-      ctx.font = '11px Segoe UI, sans-serif';
-      ctx.fillText(`${Math.round(tower.angle)}° • Base ${tower.baseWindSpeed}`, gx, gy + 32);
+      ctx.font = '10.5px Segoe UI, sans-serif';
+      const bonusPart = tower.conduitBonus > 0.05 ? ` (+${tower.conduitBonus.toFixed(1)})` : '';
+      ctx.fillText(`${Math.round(tower.angle)}° • Base ${tower.baseWindSpeed}${bonusPart}`, gx, gy + 31);
 
       ctx.restore();
     }
